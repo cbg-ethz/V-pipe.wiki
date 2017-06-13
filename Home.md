@@ -1,5 +1,1 @@
-Welcome to Susi's and David's page!
-
-```python
-  print("ello")
-```
+V-Pipe uses Snakemake (see `documentation https://snakemake.readthedocs.io/en/stable/`__), a robust workflow management system written in Python. The workflow is decomposed into so-called rules. Rules define how to obtain output files from input files. Users can easily adjust the parameters used by the different rules through the configuration file ``vpipe.config``. For more experienced users, V-pipe serves as a modular and extensible backbone. 
