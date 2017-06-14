@@ -20,4 +20,4 @@ Rules can be generalized using wildcards.
 
 ## V-pipe rule graph
 
-![rulegraph](https://github.com/cbg-ethz/V-pipe/blob/wiki/img/workflow_1_alignv2.pdf)
+[[images/workflow_1_alignv2.pdf|rulegraph]]
