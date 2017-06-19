@@ -23,6 +23,7 @@ conda install -c bioconda snakemake
 
 ## V-pipe
 
+
 ```
 git clone https://github.com/cbg-ethz/V-pipe.git
 ```
@@ -62,6 +63,20 @@ references
 
 ```
 
-If the consensus is not provided, it is built from the samples using *de novo* aligner vicuna (for more information about the aligner, see the [project](https://www.broadinstitute.org/viral-genomics/vicuna) website). 
+If the consensus is not provided, it is built from the samples using *de novo* aligner vicuna (for more information about the aligner, see the [project](https://www.broadinstitute.org/viral-genomics/vicuna) website).
+
+## Running V-pipe
+
+First, open a terminal and change into the **working directory** where input files are stored. If it is the first time you attempt to run V-pipe, we advise to check whether output files can be created from the inputs, using the `--dryrun` option. 
+```
+snakemake --dryrun -s /path/to/V-pipe/vpipe.snake
+```
+The `--dryrun`  option allows you to see the scheduling plan including interpretation of wildcards. 
+
+
+In order to execute the steps, type:
+```
+snakemake -s /path/to/V-pipe/vpipe.snake --use-conda
+```
 
 
