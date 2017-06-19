@@ -7,7 +7,7 @@ V-Pipe uses Snakemake (see [documentation](https://snakemake.readthedocs.io/en/s
 As an example, we create a rule for reconstruction of viral haplotypes using QuasiRecomb (Töpfer et al, 2013). 
 A rule is defined by a name (here, ``haplotype``) and a number or directives (here, ``input``, ``output`` and ``shell``). 
  
-```python
+```
 rule haplotype:
      input:
          "/path/to/aligned_reads.bam"

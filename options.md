@@ -25,7 +25,7 @@ patient2    20081130
 Here, we have two samples from patient 1 and one sample from patient 2.
 By default, V-pipe searches for a file named `samples.tsv`, if this file does not exist, a list of samples is built by globbing `datadir` directory contents. 
 
-Optionally, the samples file can contain a third column specifying the read length. This is particularly useful when samples are sequenced using protocols with different read lengths. In this case, option `trim_cutoff` should correspond to the a fraction between 0 and 1 (see below)
+Optionally, the samples file can contain a third column specifying the read length. This is particularly useful when samples are sequenced using protocols with different read lengths. In this case, option `trim_cutoff` should correspond to the a fraction between 0 and 1 (see [below](#trim_cutoff))
 ### fastq_suffix
 Fastq files are expected to be stored on a subdirectory named `raw_data`. For example, for patient 1 and the first sample, the hierarchy should look like
 ```
