@@ -21,7 +21,7 @@ If you need to install conda, please refer to the [documentation](https://docs.c
 Now, let’s proceed with the installation of Python (≥ 3.5). If Python is installed (and if it is in your PATH), you should be able to read the version number, after typing in a terminal: `python −−version`. Also, the Python version should correspond to the conda distrbution you have installed. If Python is not installed or the version is outdated (< 3.5), please install a newer Python version as follows:
 
 ```
-conda install python=3.7
+conda install python=3.6
 ```
 
 ### Install Snakemake
