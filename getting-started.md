@@ -1,16 +1,16 @@
 # Getting started
 
-V-Pipe uses Snakemake, a robust workflow management system written in Python. Snakemake (>= 3.9.0) is now integrated with the conda package manager, which allows to define the vpipe workflow together with its software dependencies. In order to use this feature, we strongly advise to install Snakemake using Conda. Additionally, we advise to install Python 3.5 or later versions, as required Snakemake versions depend on it. 
+V-Pipe uses Snakemake [1], a robust workflow management system written in Python. Snakemake (>= 3.9.0) is now integrated with the [Conda](https://conda.io) package manager, which allows to define the vpipe workflow together with its software dependencies. In order to use this feature, we strongly advise to install Snakemake using Conda. Additionally, we advise to install Python 3.5 or later versions, as required Snakemake versions depend on it. 
 
 ## Installation for UNIX-like operating systems
-V-pipe integrates various open-source software packages. In order to avoid installation burdens, as well as overcome incompatibilities due to different software versions, we provide Conda environments for each module.
+V-pipe integrates various open-source software packages. In order to avoid installation burdens, as well as overcome incompatibilities due to different software versions, we provide Conda environments for each rule.
 
 ### Install conda
 
 Conda is a cross-platform package management system, as well as an environment manager application. Particularly, conda allows you to install the workflow dependencies into an isolated environment. Before proceeding with Snakemake installation, check if conda is installed and if it is in your PATH. Type in a terminal `conda -V`, if conda is installed you should see something like the following:
 
 ```
-conda 4.2.13
+conda 4.7.12
 ```
 
 If you need to install conda, please refer to the [documentation](https://docs.conda.io/projects/continuumio-conda/en/latest/user-guide/install/index.html). We recommend to install miniconda3, and make sure that the `.bash_profile` file includes the path to miniconda3, taking precedence over previous Conda (or Anaconda) installations. 
@@ -18,7 +18,7 @@ If you need to install conda, please refer to the [documentation](https://docs.c
 [//]: # (To create a conda environment, use the conda create command, followed by the name <here, vpipe> you wish to call it:)
 
 #### Install Python 
-Now, let’s proceed with the installation of Python (≥ 3.5). If Python is installed (and if it is in your PATH), you should be able to read the version number, after typing in a terminal: `python −−version`. Also, the Python version should correspond to the conda distrbution you have installed. If Python is not installed or the version is outdated (< 3.5), please install a newer Python version as follows:
+Now, let’s proceed with the installation of Python (≥ 3.5). If Python is installed (and if it is in your PATH), you should be able to read the version number, after typing in a terminal: `python −−version`. Also, the Python version should correspond to the conda distribution you have installed. If Python is not installed or the version is outdated (< 3.5), please install a newer Python version as follows:
 
 ```
 conda install python=3.6
@@ -43,7 +43,8 @@ Here, we have used the bioconda channel. A Conda channel refers to a repository 
 Finally, the pipeline (script, configuration file, conda environments and test data) can be retrieved from github. In a terminal, change to the directory into which you wish to clone the repository and type:
 
 ```
-git clone https://github.com/cbg-ethz/V-pipe.git
+# clone V-pipe into a directory of your choice
+git clone https://github.com/cbg-ethz/V-pipe.git path/to/V-pipeDir
 ```
 
 ## Input files
@@ -74,11 +75,12 @@ working_directory
 
 
 As input, V-pipe requires the raw sequencing data in fastq format (compressed or uncompressed), and a reference sequence in fasta format. Particularly, paired-end sequencing is supported, in which case two fastq-files are expected as input. Additionally, a configuration file containing user-configurable options should be provided (see [options](https://github.com/cbg-ethz/V-pipe/wiki/options)).
-**NOTES**:
-1. Patient identifiers and sample dates, or alternatives choosen for the two-level directory hierarchy, must not contain underscores. Similarly, the reference's FASTA file must not contain underscores.
-2. Input files named as `R1.fastq` or `R1.fastq.gz` are not handled. A prefix before specifying whether the file corresponds to the forward or reverse set of reads is expected. In the example above, we prepend the patient identifier and the sample date, however, any other string will do. 
 
-Reference sequences are well established for many virus populations. However, due to the high diversity, virus populations oftentimes diverge from those reference sequences considerably. In order to reduce biases introduced by reference-based read mapping, we use ngshmmaling (see [repository](https://github.com/cbg-ethz/ngshmmalign)) aligner. This aligner uses an initial reference (named cohort_consensus.fasta) to obtain an initial rough alignment, which, in turn, is used for building a profile Hidden Markov Model (profile-HMM). Thereby, features shared among related sequences are captured through position-specific scores. The fasta file is expected to be stored in the `reference` directory, e.g., 
+**NOTES**:
+1. Patient identifiers and sample dates, or alternatives chosen for the two-level directory hierarchy, must not contain underscores. We also recommend ommiting underscores in the reference's FASTA file.
+2. Input files named as `R1.fastq` or `R1.fastq.gz` are not handled. A prefix specifying whether the file corresponds to the forward or the reverse set of reads is expected. In the example above, we prepend the patient identifier and the sample date, however, any other string will do.
+
+Reference sequences are well established for many virus populations. However, due to the high diversity, virus populations oftentimes diverge from those reference sequences considerably. In order to reduce biases introduced by reference-based read mapping, we use ngshmmaling (see [repository](https://github.com/cbg-ethz/ngshmmalign)) aligner. This aligner uses an initial reference (named `cohort_consensus.fasta`) to obtain an initial rough alignment, which, in turn, is used for building a profile Hidden Markov Model (profile-HMM). Thereby, features shared among related sequences are captured through position-specific scores. The fasta file for the initial alignment is expected to be stored in the `reference` directory, e.g., 
 
 ```
 references
@@ -87,43 +89,46 @@ references
 
 ```
 
-This initial consensus can be obtained from an independent cohort or study, from available reference sequences or can be built *de novo*. If the cohort_consensus.fasta file is not provided, an initial consensus is generated assembling reads *de novo* using software Vicuna (for more information, see [project](https://www.broadinstitute.org/viral-genomics/vicuna) website).
+This initial consensus can be obtained from an independent cohort or study, from available reference sequences or can be built *de novo*. If the cohort_consensus.fasta file is not provided, an initial consensus is generated assembling reads *de novo* using software Vicuna (for more information, see [project](https://www.broadinstitute.org/viral-genomics/vicuna) website). If you want to use this mode, you need to install Vicuna as it is not part of bioconda.
 
-Now, the reference sequence (here, HXB2.fasta) is used for pre-filtering reads before running Vicuna, as well as for the alignment “lift-over”. Sequencing reads from each sample are aligned against the profile-HMM. The “lift-over” allow the final alignments to be reported with respect to a reference sequence complying to numbering positions conventionally used for downstream analyses. For instance, for HIV-1 the standard reference sequence is HXB2.
+Now, the reference sequence (here, `HXB2.fasta`) is used for pre-filtering reads before running Vicuna, as well as for the alignment “lift-over”. Sequencing reads from each sample are aligned against the profile-HMM. The “lift-over” allow the final alignments to be reported with respect to a reference sequence complying to numbering positions conventionally used for downstream analyses. For instance, for HIV-1 the standard reference sequence is HXB2.
 
-**NOTE**: If SNV calling is to be carried out by ShoRAH, the header in the reference's FASTA file must not contain periods.
+Also, we use the reference sequence (here, `HXB2.fasta`) for aligning sequencing reads when using V-pipe with `bwa` or `bowtie2` read mappers.
 
 ## Running V-pipe
 
-First, open a terminal and change into the **working directory** where input files are stored. If it is the first time you attempt to run V-pipe, we advise to check whether output files can be created from the inputs, using the `--dryrun` option. 
+First, open a terminal and change into the **working directory** where input files are stored, e.g. `workdir`. Then, run the initialization script,
+
 ```
-snakemake --dryrun -s /path/to/V-pipe/vpipe.snake
+cd path/to/workdir
+path/to/V-pipeDir/init_project.sh
+``` 
+
+If it is the first time you attempt to run V-pipe, we advise to check whether output files can be created from the inputs, using the `--dryrun` option. 
+
 ```
+./vpipe --dryrun
+```
+
 The option `--dryrun`  allows you to see the scheduling plan including interpretation of wildcards. 
 
 
 In order to execute the pipeline in a single node, type:
 ```
-snakemake -s /path/to/V-pipe/vpipe.snake --use-conda -p 2>&1
+./vpipe --use-conda -p
 ```
 
-Additionally, you can specify the maximum number of cores that can be used for the rules taht support parallel execution, e.g.:
+Additionally, you can specify the maximum number of cores that can be used for the rules thqt support parallel execution, e.g.:
 ```
-snakemake -s /path/to/V-pipe/vpipe.snake --use-conda -p --cores 2 2>&1
-```
-
-Optionally, you can redirect the standard ouput and standard error to file `log.txt`, e.g.;
-```
-snakemake -s /path/to/V-pipe/vpipe.snake --use-conda -p 2>&1 | tee log.txt
+./vpipe --use-conda -p --cores 2
 ```
 
-### Running V-pipe on a LSF cluster
+**NOTE:** Starting Snakemake 5.11.0 the `--cores` option is mandatory. Depending on the Snakemake version you are using, you might need to always specify the number of cores.
 
-For most applications, running V-pipe on a local machine may not be efficient. When running V-pipe on a cluster, every rule is executed as an independent job, but each job is scheduled only after its input files become available. To schedule jobs on a LSF cluster, you can run V-pipe using option `--cluster`, e.g
+Optionally, you can redirect the standard output and standard error to file `log.txt`, e.g.;
+```
+./vpipe --use-conda -p 2>&1 | tee log.txt
+```
 
-``
-snakemake -s /path/to/V-pipe/vpipe.snake --cluster "bsub -M {params.mem} -n {threads} -W {params.time} -R \"rusage [mem={params.mem},scratch={params.scratch}]\" -e {log.errfile} -o {log.outfile}" -j 100 --use-conda -p
-``
-
-Using this command, at most 100 jobs will be launched (option `-j`) and resources (e.g memory, time and threads) will be requested as indicated under the directive params for each rule. In addition, by using option `--use-conda`, Conda environments specific for each rule will be created and all dependencies will be fetched from the specified channel.
-
+# References
+[1] Köster, J. and Rahmann, S. Snakemake - A scalable bioinformatics workflow engine. Bioinformatics 2012.
