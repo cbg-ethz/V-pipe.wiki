@@ -81,6 +81,8 @@ haploclique = /path/to/haploclique
 
 It is especially useful when dependencies are not obtained via conda, and when the software packages are not in the `PATH`.
 
+**NOTE** we strongly recommend to use conda environments, by adding the `--use-conda` flag to the V-pipe execution command, e.g. `./vpipe --use-conda`. If you prefer to use your own installations, this section allows you to specify the location of the executables
+
 #
 Allocation of resources can variate with different input sizes (e.g. number of reads) and number of samples. Therefore, users can specify memory and time requirements for all rules. For multi-threaded software packages, threads can be also customized.
 
