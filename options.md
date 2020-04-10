@@ -17,14 +17,21 @@ Below, we provide a comprehensive list of all user-configurable options stratifi
 This option should be used to specify the default number of threads for all multi-threaded rules. That is, unless the number of threads is specified for each rule, this value is set as default. Default value is 4. 
 
 ### aligner
-There are two options for mapping reads, either using ngshmmalign (default) or bwa [1]. For the latter, the user should indicate in the configuration file that bwa is the aligner to be used, e.g., 
+There are three options for mapping reads, either using ngshmmalign (`ngshmmalign`, default), BWA MEM (`bwa`) [1], or Bowtie 2 (`bowtie`) [2]. To use a different aligner than the default, indicate which aligner you want to use by setting the property `aligner`. E.g., to use Bowtie 2:
 ```
 [general]
-aligner = bwa
+aligner = bowtie
+```
+
+### snv_caller
+There are two options available for calling single nucleotide variants, either using ShoRAH (`shorah`) or LoFreq (`lofreq`) [3]. ShoRAH is used by default. If you prefer to use LoFreq, then indicate so in the configuration file as shown below,
+```
+[general]
+snv_caller = lofreq
 ```
 
 ### haplotype_reconstruction
-There are two options available for haplotype recosntruction, namely SAVAGE [2] or HaploClique. SAVAGE is used by default. If you wish to use HaploClique, then indicate it in the configuration file as below,
+There are two options available for haplotype reconstruction, namely SAVAGE [3] or HaploClique. SAVAGE is used by default. If you wish to use HaploClique, then indicate it in the configuration file as below,
 ```
 [general]
 haplotype_reconstruction = haploclique
@@ -45,13 +52,13 @@ patient2    20081130
 Here, we have two samples from patient 1 and one sample from patient 2.
 By default, V-pipe searches for a file named `samples.tsv`, if this file does not exist, a list of samples is built by globbing `datadir` directory contents. 
 
-Optionally, the samples file can contain a third column specifying the read length. This is particularly useful when samples are sequenced using protocols with different read lengths. In this case, option `trim_cutoff` should correspond to the a fraction between 0 and 1 (see [below](#trim_cutoff))
+Optionally, the samples file can contain a third column specifying the read length. This is particularly useful when samples are sequenced using protocols with different read lengths.
 
 ### paired
 Indicate whether the input sequencing reads correspond to paired-end reads. By default, it is set to `True`.
 
 ### fastq_suffix
-Fastq files are expected to be stored on a subdirectory named `raw_data`. For example, for patient 1 and the first sample, the hierarchy should look like
+Fastq files are expected to be stored on a subdirectory named `raw_data`. For example, for patient 1 with one paired-end readsdataset, the hierarchy should look like
 ```
 samples
 └── patient1
@@ -61,10 +68,10 @@ samples
            └──patient1_20100113_R2.fastq
 
 ```
-By default, V-pipe finds the fastq file matching the following pattern: `prefix + R + {1,2} + .fastq`. If a suffix should be introducing after R1 and R2, user needs to specify it thorugh this option.
+By default, V-pipe finds the fastq file matching the following pattern: `prefix + R + {1,2} + .(fastq|fq|fastq.gz|fg.gz)`. If a suffix should be introducing after R1 and R2, the user needs to specify it using this option.
 
 ### trim_percent_cutoff
-Using this parameter, the user can specify the read-length threshold that should be apply during the quality trimming as a percentage  (0 < `trim_cutoff` < 1). This is particularly useful when samples are sequenced using protocols with different read lengths and different from the default (250 bp). In such case, the `<samples_file>.tsv` file should be provided, as the sample specific read-length is parsed from this file.
+Using this parameter, the user can specify the read-length threshold that should be apply during the quality trimming as a percentage  (0 < `trim_percent_cutoff` < 1). This is particularly useful when samples are sequenced using protocols with different read lengths and different from the default (i.e., 250 bp). In such case, the `<samples_file>.tsv` file should be provided, and it is expected to contain 3 columns.  The sample specific read-length is parsed from this file.
 
 ## output
 
@@ -96,13 +103,15 @@ Available configurable options for cluster environments: `mem`, and `time`.
 
 ## preprocessing
 
-Available configurable options for cluster environments: `mem`, and `time`. Other options:
+We use software PRINSEQ [5] for quality control. By default, we use options `-ns_max_n 4 -min_qual_mean 30 -trim_qual_left 30 -trim_qual_right 30 -trim_qual_window 10`, which indicates to trim reads using an sliding window with size 10 bp, and trim bases if their quality scores are less than 30. Additionally, reads are filtered out if the average quality score is below 30 and if they contain more than 4 N's. The user can choose to overwrite the default settings or use additional parameters by using the property `extra`. E.g., if many reads are filtered out in this step, the user can choose to lower the quality threshold as follows:
+```
+[preprocessing]
+extra = -ns_max_n 4 -min_qual_mean 20 -trim_qual_left 20 -trim_qual_right 20 -trim_qual_window 10
+```
 
-### qual_threshold
-Mean quality score used for filtering low-quality reads.
+Please do not modify PRINSEQ options `-out_format`, `-out_good`, nor `-min_len`. Instead of using `-min_len` to define threshold on the read length after trimming, use property [`trim_percent_cutoff`](#trim_percent_cutoff)).
 
-### min_len
-Reads shorter than min_len are filtered out.
+Available configurable options for cluster environments: `mem`, and `time`.
 
 ## initial_vicuna
 
@@ -112,15 +121,19 @@ __NOTE__ The conda environment for this rule doesn’t work properly. The packag
 ## initial_vicuna_msa
 
 Available configurable options for cluster environments: `mem`, and `time`, and options for single-node as well as cluster environments `threads`.
-__NOTE__ Obtaining a initial reference *de novo* is implemented for more than one sample.
+
+**NOTE** Obtaining a initial reference *de novo* is implemented for more than one sample.
 
 ## hmm_align
 
 Available configurable options for cluster environments: `mem`, and `time`, and options for single-node as well as cluster environments `threads`.  Other options:
 
-### leave_msa_temp
-This option is useful for debugging purposes.
+| Property        | Explanation                                          |
+|-----------------|:-----------------------------------------------------|
+| extra           | pass additional options to run ngshmmalign           |
+| leave_msa_temp  | this option is useful for debugging purposes         |
 
+V-pipe uses option `-R <path/to/initial_reference>`, thus option `-r arg` is not allowed. Also, instead of passing `-l` via the property `extra`, set `leave_msa_temp` to `True`. Lastly, please do not modify options `-o arg`, `-w arg`, `-t arg`, and `-N arg`. These are already managed by V-pipe.
 
 ## sam2bam
 
@@ -146,32 +159,47 @@ Available configurable options for cluster environments: `mem`, and `time`, and 
 Available configurable options for cluster environments: `mem`, and `time`.
 
 ## bwa_align
-Available configurable options for cluster environments: `mem`, and `time`. Other options for reporting consensus sequences:
-
-### min_coverage
-Minimum read depth for reporting variants per locus.
-### qual_thrd
-Minimum phred quality score for a base to be included.
-### min_freq
-Minimum frequency for an ambiguous nucleotide.
+Available configurable options for cluster environments: `mem`, and `time`. With property `extra`, users can pass additional options to run BWA MEM. For more details on BWA MEM configurable options refer to the software [documentation](http://bio-bwa.sourceforge.net/bwa.shtml).
 
 ## bowtie_align
-Available configurable options for cluster environments: `mem`, and `time`. Other options for reporting consensus sequences:
+Available configurable options for cluster environments: `mem`, and `time`.
 
-### min_coverage
-Minimum read depth for reporting variants per locus.
-### qual_thrd
-Minimum phred quality score for a base to be included.
-### min_freq
-Minimum frequency for an ambiguous nucleotide.
+| Property        | Default                   | Explanation                                 |
+|-----------------|:--------------------------|:--------------------------------------------|
+| phred           | --phred33                 |indicate if qualities are Phred+33 (default) or Phred++64 (`--phred64`) |
+| preset          | --local --sensitive-local |specify Bowtie 2 presets                     |
+| extra           |                           |pass additional options to run Bowtie 2. V-pipe handles the input and output files, as well as the reference sequence. Thus, do not modify these options |
+
+For more details on Bowtie 2 configurable options refer to the software [documentation](http://bowtie-bio.sourceforge.net/bowtie2/manual.shtml).
+
+## consensus_sequences
+Available configurable options for cluster environments: `mem`, and `time`. Other options:
+
+| Property        | Default   | Explanation                                          |
+|-----------------|:----------|:-----------------------------------------------------|
+| min_coverage    | 50        |minimum read depth for reporting variants per locus   |
+| qual_thrd       | 15        |minimum phred quality score for a base to be included |
+| min_freq        | 0.05      |minimum frequency for an ambiguous nucleotide         |
 
 ## minor_variants
 
-Available configurable options for cluster environments: `mem`, and `time`, and options for single-node as well as cluster environments `threads`.
+Available configurable options for cluster environments: `mem`, and `time`, and options for single-node as well as cluster environments `threads`. Other options:
+
+
+| Property        | Default   | Explanation                                          |
+|-----------------|:----------|:-----------------------------------------------------|
+| min_coverage    | 100       |minimum read depth for reporting variants per locus   |
+| frequencies     | False     |output a numpy array file containing frequencies of all bases, including gaps and also the most abundant base accross samples|
 
 ## coverage_intervals
 
-Available configurable options for cluster environments: `mem`, and `time`.
+Available configurable options for cluster environments: `mem`, and `time`. This rule is used to find windows on the read alignment with relative high coverage, i.e., higher than `coverage`. 
+
+| Property        | Default   | Explanation                                          |
+|-----------------|:----------|:-----------------------------------------------------|
+| coverage        | 50        |minimum read depth. A region spanning the reference genome is returned if `coverage` is set to 0|
+| liberal         | True      |indicate whether to apply a more liberal shifting on intervals' right-endpoint |
+| overlap         | False     |construct intervals based on overlapping windows of the read alignment. By default, regions with high coverage are built based on the position-wise read depth|
 
 ## shorah_regions
 
@@ -181,57 +209,56 @@ Available configurable options for cluster environments: `mem`, and `time`.
 
 Available configurable options for cluster environments: `mem`, and `time`, and options for single-node as well as cluster environments `threads`. Other options:
 
-### shift
-ShoRAH performs local haplotype reconstruction on windows of the read alignment. The overlap between these windows is defined by the window shifts. By default, it is set to 3.
+| Property        | Default   | Explanation                                          |
+|-----------------|:----------|:-----------------------------------------------------|
+| alpha           | 0.1       |hyperparameter used for instantiating a new cluster   |
+| ignore_indels   | False     |ignore SNVs adjacent to indels                        |
+| coverage        | 0         |omit windows with coverage less than this value       |
+| shift           | 3         |ShoRAH performs local haplotype reconstruction on windows of the read alignment. The overlap between these windows is defined by the window shifts. By default, it is set to 3, i.e., apart from flaking regions each position is covered by 3 windows |
+| keep_files      | False     |indicate whether to move files produced in previous/interrumpted runs to subdirectory named `old` |
 
-### keep_files
-ShoRAH can reuse results from previous (e.g., interrumpted) runs. By default this option is set to `False`.
 
-## aggregate
+## lofreq
 
-Available configurable options for cluster environments: `mem`, and `time`.
+Available configurable options for cluster environments: `mem`, and `time`. Additionally, property `extra` allows to pass additional options to run `lofreq call`.
 
 ## savage
 
 Available configurable options for cluster environments: `mem`, and `time`. Other options:
 
-## split
-Size of the batches of reads to be processed by SAVAGE. It is recommended that 500 < coverage/split < 1000. By default, it is set to 20.
+
+| Property        | Default   | Explanation                                          |
+|-----------------|:----------|:-----------------------------------------------------|
+| split           | 20        |size of the batches of reads to be processed by SAVAGE. It is recommended that 500 < coverage/`split` < 1000 |
+
+**NOTE** This rule only works in linux.
 
 ## haploclique
 
 Available configurable options for cluster environments: `mem`, and `time`. Other options:
 
-### relax
-If set to `True` (default) a predefined set of parameter values is used for drawing edges between reads in the read graph. 
-
-### no_singletons
-Singletons are defined as proposed haplotypes whcih are supported by a single read. If this property is set to `True` (default), singletons are discarded. 
-
-### no_prob0
-if set to `True` (default) probability of the overhangs is ignored. 
-
-### clique_size_limit
-Sets a threshold to limit the size of cliques. By default is 3.
-
-### max_num_cliques
-Indicates the maximum number of clique to be considered in the next iteration. By default is 10000.
+| Property        | Default   | Explanation                                          |
+|-----------------|:----------|:-----------------------------------------------------|
+| relax           | True      |if set to `True` (default) a predefined set of parameter values is used for drawing edges between reads in the read graph|
+| no_singletons   | True      |singletons are defined as proposed haplotypes which are supported by a single read. If this property is set to `True`, singletons are discarded|
+| no_prob0        | True      |if set to `True` (default) probability of the overhangs is ignored|
+| clique_size_limit| 3        |sets a threshold to limit the size of cliques         |
+| max_num_cliques | 10000     |indicates the maximum number of clique to be considered in the next iteration |
 
 ## haploclique_visualization
 
 Available configurable options for cluster environments: `mem`, and `time`. Other options:
-### region_start
-Use to specify a region of interest
 
-### region_end
-Use to specify a region of interest
+| Property        | Default   | Explanation                                          |
+|-----------------|:----------|:-----------------------------------------------------|
+| region_start    | 0         |use to specify a region of interest                   |
+| region_end      | 9719      |use to specify a region of interest                   |
+| msa             |           |when the ground truth is available (e.g., simulation studies), a multiple sequence alignment of types making up the population can be provided, and additional checks are performed |
 
-### msa
-When the ground truth is available (e.g., simulation studies), a multiple sequence alignment of types making up the population can be provided, and additional checks are performed.
-
-#
-Defaults for user configurable options are provided in ``vpipe.snake``.
 
 # References
-[1] Li H. Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. 2013.
-[2] Baaijens, JA et al., De novo assembly of viral quasispecies using overlap graphs. Genome Res. 2017.
+[1] Li, H. Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. 2013.
+[2] Langmead, B. and Salzberg, S. Fast gapped-read alignment with Bowtie 2. Nature Methods. 2012.
+[3] Wilm et al. LoFreq: A sequence-quality aware, ultra-sensitive variant caller for uncovering cell-population heterogeneity from high-throughput sequencing datasets. Nucleic Acids Res. 20121.
+[4] Baaijens, JA et al., De novo assembly of viral quasispecies using overlap graphs. Genome Res. 2017.
+[5] Schmieder, R. and Edwards, R. Quality control and preprocessing of metagenomic datasets. Bioinformatics. 2011.
