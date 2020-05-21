@@ -211,6 +211,7 @@ Available configurable options for cluster environments: `mem`, and `time`, and 
 
 | Property        | Default   | Explanation                                          |
 |-----------------|:----------|:-----------------------------------------------------|
+| consensus       | True      |indicate whether to use the cohort-consensus sequence from the analysed samples (output from `minor_variants` rule located in `variants/cohort_onsensus.fasta`) or the reference sequence by setting this option to False |
 | alpha           | 0.1       |hyperparameter used for instantiating a new cluster   |
 | ignore_indels   | False     |ignore SNVs adjacent to indels                        |
 | coverage        | 0         |omit windows with coverage less than this value       |
@@ -220,7 +221,13 @@ Available configurable options for cluster environments: `mem`, and `time`, and 
 
 ## lofreq
 
-Available configurable options for cluster environments: `mem`, and `time`. Additionally, property `extra` allows to pass additional options to run `lofreq call`.
+Available configurable options for cluster environments: `mem`, and `time`.
+
+
+| Property        | Default   | Explanation                                          |
+|-----------------|:----------|:-----------------------------------------------------|
+| consensus       | True      |indicate whether to use the cohort-consensus sequence from the analysed samples (output from `minor_variants` rule located in `variants/cohort_onsensus.fasta`) or the reference sequence by setting this option to False |
+| extra           |           |pass additional options to run `lofreq call`          |
 
 ## savage
 
@@ -258,7 +265,11 @@ Available configurable options for cluster environments: `mem`, and `time`. Othe
 
 # References
 [1] Li, H. Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. 2013.
+
 [2] Langmead, B. and Salzberg, S. Fast gapped-read alignment with Bowtie 2. Nature Methods. 2012.
-[3] Wilm et al. LoFreq: A sequence-quality aware, ultra-sensitive variant caller for uncovering cell-population heterogeneity from high-throughput sequencing datasets. Nucleic Acids Res. 20121.
-[4] Baaijens, JA et al., De novo assembly of viral quasispecies using overlap graphs. Genome Res. 2017.
+
+[3] Wilm, A. et al. LoFreq: A sequence-quality aware, ultra-sensitive variant caller for uncovering cell-population heterogeneity from high-throughput sequencing datasets. Nucleic Acids Res. 2012.
+
+[4] Baaijens, J. A. et al., De novo assembly of viral quasispecies using overlap graphs. Genome Res. 2017.
+
 [5] Schmieder, R. and Edwards, R. Quality control and preprocessing of metagenomic datasets. Bioinformatics. 2011.
