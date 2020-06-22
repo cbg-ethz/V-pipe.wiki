@@ -178,6 +178,7 @@ Available configurable options for cluster environments: `mem`, and `time`. Othe
 | Property        | Default   | Explanation                                          |
 |-----------------|:----------|:-----------------------------------------------------|
 | min_coverage    | 50        |minimum read depth for reporting variants per locus   |
+| n_coverage      | 5         |read count below which ambiguous base 'n' is reported |
 | qual_thrd       | 15        |minimum phred quality score for a base to be included |
 | min_freq        | 0.05      |minimum frequency for an ambiguous nucleotide         |
 
