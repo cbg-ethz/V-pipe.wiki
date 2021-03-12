@@ -29,7 +29,7 @@ conda install python=3.6
 For installing Snakemake, type the following:
 
 ```
-conda install -c bioconda snakemake
+conda install -c conda-forge -c bioconda snakemake
 ```
 
 If Snakemake was succesfully installed, we can have a look at the command line help with `snakemake −−help` . Note that, e.g. , if you wish to use the Conda integration, the command-line option `–use-conda` must be added to the execution command.
