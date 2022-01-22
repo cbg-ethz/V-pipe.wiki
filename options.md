@@ -1,3 +1,6 @@
+> **Warning:** the documentation on this wiki is deprecated and refers to V-pipe versions 1.0 and 2.0 (published in [Bioinformatics](https://doi.org/10.1093/bioinformatics/btab015)).
+> You can find the most recent documentation on configuration of V-pipe 3.0 in the [`config/`'s readme on the _master_ branch](https://github.com/cbg-ethz/V-pipe/blob/master/config/README.md) and in the manual file `config/config.html` on your local installation.
+
 # V-pipe: user configurable options
 
 The workflow can be customized through the configuration file `vpipe.config`. This configuration file is a text file written using a basic struture composed of sections, properties and values. For instance, we suggest to provide as input a tabular file specifying sample unique identifiers (e.g., patient identifiers), and dates for different sequencing runs related to the same patient. The name of this file (here, `samples.tsv`) can be provided by specifying the section as `input` and the property as `samples_file`, as follows, 
