@@ -1,3 +1,6 @@
+> **Warning:** the documentation on this wiki is deprecated and refers to V-pipe versions 1.0 and 2.0 (published in [Bioinformatics](https://doi.org/10.1093/bioinformatics/btab015)).
+> You can find the most recent documentation on running V-pipe 3.0 in the [readme on the _master_ branch](https://github.com/cbg-ethz/V-pipe/blob/master/README.md).
+
 ## Output files
 
 For each sample, V-pipe produces several output files that are located in the corresponding sample-specific directory. First, the alignment file and consensus sequences are located in the `alignments` and `references` subdirectories, respectively. Second, output files containing SNVs and viral haplotypes are located in the `variants` subdirectories.
