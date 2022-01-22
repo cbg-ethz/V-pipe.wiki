@@ -1,3 +1,6 @@
+> **Warning:** the documentation on this wiki is deprecated and refers to V-pipe versions 1.0 and 2.0 (published in [Bioinformatics](https://doi.org/10.1093/bioinformatics/btab015)).
+> You can find the most recent documentation on running V-pipe 3.0 in the [usage section of readme on the _master_ branch](https://github.com/cbg-ethz/V-pipe/blob/master/README.md#usage).
+
 ## Running V-pipe
 
 One can produce intermediate results, by explicitly setting the target rule. For example, to obtain trimmed reads use the following:
