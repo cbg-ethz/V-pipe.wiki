@@ -1,3 +1,6 @@
+> **Warning:** the documentation on this wiki is deprecated and refers to V-pipe versions 1.0 and 2.0 (published in [Bioinformatics](https://doi.org/10.1093/bioinformatics/btab015)).
+> You can find the most recent documentation on running V-pipe 3.0 in the [usage section of readme on the _master_ branch](https://github.com/cbg-ethz/V-pipe/blob/master/README.md#usage).
+
 # Getting started
 
 V-Pipe uses Snakemake [1], a robust workflow management system written in Python. Snakemake (>= 3.9.0) is now integrated with the [Conda](https://conda.io) package manager, which allows to define the vpipe workflow together with its software dependencies. In order to use this feature, we strongly advise to install Snakemake using Conda. Additionally, we advise to install Python 3.5 or later versions, as required Snakemake versions depend on it. 
