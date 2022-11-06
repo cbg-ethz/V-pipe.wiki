@@ -1,4 +1,7 @@
-# V-pipe as a benchmark tool
+> **Warning:** the documentation on this wiki is deprecated and refers to the benchmarking present in V-pipe 2.0 (published in [Bioinformatics](https://doi.org/10.1093/bioinformatics/btab015)).
+> A new benchmarking is being integrated into V-pipe ahead of version 3.0. You can find a preview of this up-coming feature in the [readme of the _benchmark_ auxiliary workflow](https://github.com/cbg-ethz/V-pipe/tree/master/resources/auxiliary_workflows/benchmark/README.md).
+
+# V-pipe 2.0 as a benchmark tool
 
 V-pipe also provides an unified benchmarking platform, by incorporating two additional modules: a read simulator and a module to evaluate the accuracy of the results.
 
